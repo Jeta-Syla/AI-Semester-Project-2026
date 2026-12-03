@@ -1,4 +1,4 @@
-const fs = require("fs");
+const { spawnSync } = require("child_process");
 const path = require("path");
 
 const EXAMPLE_EDGES = [
@@ -360,11 +360,15 @@ function run() {
   console.log("--- Dy objektivat ---");
   console.log("Maksimizo madhësinë n − t. Minimizo gjerësinë.");
   console.log("Score i garës është minus hypervolume i (gjerësi, t) kundrejt pikës (n, n).");
-  console.log("Del negativ. Sa më shumë miliona në minus, aq më i mirë është rezultati.");
-  console.log("Heuristika min-degree e vendos së pari nyjen me më pak fqinjë.");
-  console.log("GRASP e ndërton permutacionin duke zgjedhur rastësisht një nga 3 nyjet me gradë më të vogël, pastaj bën hill climbing.");
-  console.log("Hill climbing e pranon ndërrimin e dy nyjeve vetëm kur shuma e gjerësive ulet.");
-  console.log("Simulated annealing niset nga GRASP dhe e pranon edhe një hap më të dobët, me probabilitet e^(−delta / T).");
+  console.log("Del negativ në të tri instancat. Sa më shumë në minus, aq më i mirë është rezultati.");
+  console.log("Lejohen 20 decision vectors. Formati i secilit është [p1, p2, ..., pn, t].");
+  console.log("");
+  console.log("Metodat, me radhë:");
+  console.log("  1. GRASP. Ndërtim i pangopur: nyja me shkallë të vogël zgjidhet rastësisht nga grupi më i mirë.");
+  console.log("  2. Hill climbing. Nis nga GRASP. Zhvendosja mbahet vetëm kur fronti përmirësohet.");
+  console.log("  3. Simulated annealing. E njëjta lëvizje. Një përkeqësim i vogël pranohet me gjasë që bie me temperaturën.");
+  console.log("  4. Algoritëm evolutiv. Çelësat thyejnë barazitë. Kryqëzimi është uniform, mutacioni ndërron një pjesë.");
+  console.log("  5. Rrjet nervor. Shkalla, mbushja dhe shkalla e fqinjëve kalojnë në 4 nyje. Peshat stërviten me evolution strategy.");
   console.log("");
 
   const n = graphSize(EXAMPLE_EDGES);
@@ -381,20 +385,17 @@ function run() {
   );
   console.log("");
 
-  searchGraph("Grafi i shembullit", n, EXAMPLE_EDGES);
-  const bigger = widerGraph();
-  const large = searchGraph("Grafi i madh", bigger.n, bigger.edges);
-  const submission = large.vectors.map((item) => ({
-    decisionVector: item.decisionVector,
-    problem: "small-graph",
-    challenge: "spoc-3-torso-decompositions",
-  }));
-  const outputDir = path.join(__dirname, "..", "output");
-  fs.mkdirSync(outputDir, { recursive: true });
-  const file = path.join(outputDir, "torso-decision-vectors.json");
-  fs.writeFileSync(file, JSON.stringify(submission, null, 2));
-  console.log(`U ruajtën ${submission.length} decision vectors te ${file}.`);
-  console.log(`Score: ${showScore(large.finalScore)}.`);
+  console.log("--- Tri instancat e garës ---");
+  console.log("small-graph, medium-graph dhe large-graph. Çdo metodë nis nga rezultati i së mëparshmes.");
+  console.log("");
+  const script = path.join(__dirname, "..", "torso-decompositions", "solve_torso.py");
+  const result = spawnSync("python", [script], {
+    stdio: "inherit",
+    env: { ...process.env, PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8" },
+  });
+  if (result.status !== 0) {
+    console.log("Zgjidhja e Torso nuk përfundoi.");
+  }
 }
 
 if (require.main === module) run();
