@@ -8,6 +8,10 @@
     "golf": "node src/01-social-golfers.js",
     "sudoku": "node src/02-sudoku.js",
     "latin": "node src/03-latin-square.js",
-    "trees": "node src/04-search-trees.js"
+    "trees": "node src/04-search-trees.js",
+    "blocked": "node src/05-blocked-nqueens.js",
+    "sat": "node src/06-sat-seating.js",
+    "killer": "node src/07-killer-sudoku.js",
+    "torso": "node src/08-torso.js"
   }
 }
